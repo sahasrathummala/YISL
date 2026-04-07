@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VR Interior Design Visualization</title>
+    <!-- A-Frame Core -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <!-- A-Frame Extras for Movement -->
+    <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.4.0/dist/aframe-extras.min.js"></script>
+    
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/components.js"></script>
+    <script src="js/rooms.js"></script>
+    <script src="js/main.js"></script>
+</head>
+<body>
+
+    <!-- 2D Overlay UI -->
+    <div id="ui-container">
+        <div class="panel">
+            <h2>Themes</h2>
+            <button class="room-btn active" data-room="modern">Modern Living Room</button>
+            <button class="room-btn" data-room="minimalist">Minimalist Bedroom</button>
+            <button class="room-btn" data-room="luxury">Luxury Kitchen</button>
+            <button class="room-btn" data-room="office">Executive Office</button>
+            <button class="room-btn" data-room="lounge">Outdoor Lounge</button>
+        </div>
+
+        <div class="panel">
+            <h2>Tools</h2>
+            <button id="toggle-design-mode">Design Mode: OFF</button>
+            <button id="reset-layout">Reset Layout</button>
+        </div>
+
+        <div class="panel hidden" id="edit-panel">
+            <h2 id="selected-object-name">Editing: Object</h2>
+            <p>Change Color:</p>
+            <div class="color-picker">
+                <div class="color-swatch" style="background: #ffffff;" data-color="#ffffff"></div>
+                <div class="color-swatch" style="background: #333333;" data-color="#333333"></div>
+                <div class="color-swatch" style="background: #e74c3c;" data-color="#e74c3c"></div>
+                <div class="color-swatch" style="background: #3498db;" data-color="#3498db"></div>
+                <div class="color-swatch" style="background: #2ecc71;" data-color="#2ecc71"></div>
+                <div class="color-swatch" style="background: #deb887;" data-color="#deb887"></div>
+            </div>
+            <div class="slider-container">
+                <p>Scale / Resize:</p>
+                <input type="range" id="size-slider" class="scale-slider" min="0.5" max="3" step="0.1" value="1">
+            </div>
+            
+            <p style="font-size: 0.8rem; margin-top: 15px; color: #aaa;">Click and drag object to move.</p>
+        </div>
+    </div>
+
+    <!-- VR Scene -->
+    <a-scene shadow="type: pcfsoft" renderer="antialias: true; colorManagement: true;">
+        <!-- Assets -->
+        <a-assets timeout="10000">
+        </a-assets>
+
+        <!-- Base Architecture -->
+        <!-- Floor -->
+        <a-plane id="floor" class="floor" rotation="-90 0 0" width="20" height="20" shadow="receive: true" color="#8c7b6d"></a-plane>
+        
+        <!-- Generic Walls (Simple Box for room enclosure) -->
+        <a-entity id="walls" geometry="primitive: box; width: 10; height: 4; depth: 10" 
+                  material="side: back; color: #E0E0E0" 
+                  position="0 2 0" shadow="receive: true"></a-entity>
+
+        <!-- Lighting -->
+        <a-entity id="ambient-light" light="type: ambient; color: #ffffff; intensity: 0.6;"></a-entity>
+        <a-entity light="type: directional; castShadow: true; intensity: 0.4; shadowCameraRight: 5; shadowCameraLeft: -5; shadowCameraTop: 5; shadowCameraBottom: -5;" 
+                  position="-2 4 2"></a-entity>
+
+        <!-- Dynamic Content Container -->
+        <a-entity id="room-container"></a-entity>
+
+        <!-- Camera Rig for Desktop & VR Support -->
+        <a-entity id="rig" movement-controls="speed: 0.15; fly: false;">
+            
+            <!-- Camera (User View) -->
+            <a-entity id="camera" camera position="0 1.6 0" look-controls>
+                <!-- Mouse Raycaster for Desktop Interaction -->
+                <a-entity cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 20"></a-entity>
+            </a-entity>
+
+            <!-- VR Controllers (Meta Quest 3 Support) -->
+            <!-- laser-controls adds visual controller models and raycaster interactions -->
+            <a-entity laser-controls="hand: left" raycaster="objects: .clickable; far: 20"></a-entity>
+            <a-entity laser-controls="hand: right" raycaster="objects: .clickable; far: 20"></a-entity>
+            
+        </a-entity>
+    </a-scene>
+
+</body>
+</html>

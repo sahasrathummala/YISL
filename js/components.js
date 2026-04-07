@@ -1,5 +1,26 @@
 // js/components.js
 
+AFRAME.registerComponent('gltf-material-modifier', {
+    schema: {
+        color: {type: 'color', default: '#ffffff'}
+    },
+    update: function () {
+        const mesh = this.el.getObject3D('mesh');
+        const color = this.data.color;
+        if (mesh) {
+            mesh.traverse(function (node) {
+                if (node.isMesh && node.material) {
+                    node.material.color.set(color);
+                }
+            });
+        } else {
+            this.el.addEventListener('model-loaded', () => {
+                this.update();
+            });
+        }
+    }
+});
+
 // Component for highlighting objects when mouse/raycaster is over them in design mode
 AFRAME.registerComponent('selectable', {
     schema: {
@@ -52,6 +73,12 @@ AFRAME.registerComponent('draggable', {
         this.isDragging = true;
         this.raycaster = null;
         
+        // Pause camera rotation while dragging so the view is stable
+        const rig = document.querySelector('#camera');
+        if(rig && rig.components['look-controls']) {
+            rig.components['look-controls'].pause();
+        }
+        
         if (evt.detail.cursorEl) {
              const raycaster = evt.detail.cursorEl.components.raycaster;
              if (raycaster) {
@@ -63,6 +90,12 @@ AFRAME.registerComponent('draggable', {
     onDragEnd: function () {
         if(this.isDragging) {
            this.isDragging = false;
+           
+           const rig = document.querySelector('#camera');
+           if(rig && rig.components['look-controls']) {
+               rig.components['look-controls'].play();
+           }
+           
            window.dispatchEvent(new Event('layout-changed'));
         }
     },

@@ -63,14 +63,16 @@
         <!-- Floor -->
         <a-plane id="floor" class="floor" rotation="-90 0 0" width="20" height="20" shadow="receive: true" color="#8c7b6d"></a-plane>
         
-        <!-- Generic Walls (Simple Box for room enclosure) -->
+        <!-- Generic Walls (Simple Box for room enclosure) 
+             Shifted down to Y=1.9 so the bottom inner face is at Y=-0.1, 
+             preventing Z-fighting with the floor at Y=0! -->
         <a-entity id="walls" geometry="primitive: box; width: 10; height: 4; depth: 10" 
                   material="side: back; color: #E0E0E0" 
-                  position="0 2 0" shadow="receive: true"></a-entity>
+                  position="0 1.9 0" shadow="receive: true"></a-entity>
 
         <!-- Lighting -->
         <a-entity id="ambient-light" light="type: ambient; color: #ffffff; intensity: 0.6;"></a-entity>
-        <a-entity light="type: directional; castShadow: true; intensity: 0.4; shadowCameraRight: 5; shadowCameraLeft: -5; shadowCameraTop: 5; shadowCameraBottom: -5;" 
+        <a-entity light="type: directional; castShadow: true; intensity: 0.4; shadowBias: -0.001; shadowCameraRight: 5; shadowCameraLeft: -5; shadowCameraTop: 5; shadowCameraBottom: -5;" 
                   position="-2 4 2"></a-entity>
 
         <!-- Dynamic Content Container -->
